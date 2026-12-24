@@ -1,0 +1,20 @@
+{% extends "index.html" %}
+{% block body %}
+<h1>Patients</h1>
+<form class="panel row g-2 mb-3 mx-0">
+ {% for key, label in [('q','Name or ID'),('min_age','Min age'),('max_age','Max age'),('min_visits','Min visits'),('max_visits','Max visits'),('min_cost','Min cost'),('max_cost','Max cost')] %}
+ <div class="col-6 col-md-3"><input class="form-control" name="{{ key }}" placeholder="{{ label }}" aria-label="{{ label }}" value="{{ request.args.get(key,'') }}" {% if key != 'q' %}type="number" min="0" step="any"{% endif %}></div>
+ {% endfor %}
+ <div class="col-6 col-md-3"><select class="form-select" name="cluster" aria-label="Cluster"><option value="">All clusters</option>
+  {% for n in [1,2,3] %}<option value="{{ n }}" {{ 'selected' if request.args.get('cluster') == n|string }}>Cluster {{ n }}</option>{% endfor %}</select></div>
+ <div class="col-12"><button class="btn btn-primary">Search</button> <a class="btn btn-link" href="{{ url_for('view_patients') }}">Clear filters</a></div>
+</form>
+<p>{{ patients|length }} record(s)</p>
+<div class="table-responsive panel"><table class="table align-middle text-nowrap">
+ <tr><th>ID</th><th>Name</th><th>Age</th><th>Visits</th><th>Cost</th><th>Cluster</th><th>Actions</th></tr>
+ {% for p in patients %}<tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.age }}</td><td>{{ p.visits }}</td><td>{{ '{:,.2f}'.format(p.cost) }}</td><td>{{ p.cluster or '—' }}</td>
+ <td class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('add_patient', pid=p.id) }}">Edit</a>
+  <form method="post" action="{{ url_for('delete_patient', pid=p.id) }}" onsubmit="return confirm('Delete this record?')"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+ {% else %}<tr><td colspan="7">No matching records. Clear the filters or add a patient.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

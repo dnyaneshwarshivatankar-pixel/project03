@@ -1,0 +1,19 @@
+{% extends "index.html" %} {% block body %}
+<h1>About us</h1>
+<p>
+  We built this student-style demonstration to show how K-Means clustering can
+  group patient records.
+</p>
+<h2 class="h4">How it works</h2>
+<p>
+  Age, visit frequency and consultation cost are standardised, then split into 3
+  clusters. Results are recalculated whenever a page loads, so a patient's
+  cluster can change after records change.
+</p>
+<h2 class="h4">Limits</h2>
+<p>
+  All sample records are synthetic. Clusters are not diagnoses or treatment
+  recommendations. Do not enter real patient information: this demo is not built
+  to protect health records.
+</p>
+{% endblock %}

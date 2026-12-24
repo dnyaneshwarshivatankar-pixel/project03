@@ -1,0 +1,70 @@
+{% extends "index.html" %} {% block body %}
+<h1>Patient segmentation</h1>
+<p>
+  K-Means on standardised values. Clusters are numbered from lowest to highest
+  average cost. This is not a medical assessment.
+</p>
+{% if stats %}
+<div class="row g-3 mb-3">
+  {% for s in stats %}
+  <div class="col-md-4">
+    <div class="panel h-100">
+      <h2 class="h5">Cluster {{ s.cluster }}</h2>
+      <p>{{ s.count }} patients ({{ '%.1f'|format(s.share) }}%)</p>
+      <p>
+        Average age {{ '%.1f'|format(s.age) }}<br />Average visits {{
+        '%.1f'|format(s.visits) }}<br />Average cost {{ '{:,.2f}'.format(s.cost)
+        }}
+      </p>
+      <ul>
+        {% for t in s.traits %}
+        <li>{{ t }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  {% for id, title in [('visits','Visits and cost'),('age','Age and cost')] %}
+  <div class="col-lg-6">
+    <div class="panel">
+      <h2 class="h5">{{ title }}</h2>
+      <canvas id="{{ id }}"></canvas>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="table-responsive panel" style="max-height: 420px">
+  <table class="table">
+    <tr>
+      <th>Patient</th>
+      <th>Age</th>
+      <th>Visits</th>
+      <th>Cost</th>
+      <th>Cluster</th>
+    </tr>
+    {% for p in patients %}
+    <tr>
+      <td>{{ p.name }}</td>
+      <td>{{ p.age }}</td>
+      <td>{{ p.visits }}</td>
+      <td>{{ '{:,.2f}'.format(p.cost) }}</td>
+      <td>{{ p.cluster }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<p>Add at least 3 patients with different values to run clustering.</p>
+{% endif %} {% endblock %} {% block scripts %}{% if stats %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const patients = {{ patients|tojson }};
+  for (const [key, label] of [['visits','Visits per year'], ['age','Age']])
+    new Chart(document.getElementById(key), {type: 'scatter', data: {datasets: ['#0f6f78','#d18a00','#8a3f7a'].map((color, i) => ({
+      label: 'Cluster ' + (i + 1), backgroundColor: color, pointStyle: ['circle','triangle','rect'][i], radius: 5,
+      data: patients.filter(p => p.cluster === i + 1).map(p => ({x: p[key], y: p.cost}))}))},
+      options: {scales: {x: {title: {display: true, text: label}}, y: {title: {display: true, text: 'Consultation cost'}}}}});
+</script>
+{% endif %}{% endblock %}

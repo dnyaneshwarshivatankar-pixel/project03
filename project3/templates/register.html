@@ -1,0 +1,30 @@
+{% extends "index.html" %} {% block body %}
+<form method="post" class="panel mx-auto" style="max-width: 420px">
+  <h1 class="h3">Create account</h1>
+  <input type="hidden" name="csrf" value="{{ session.csrf }}" />
+  <label class="form-label w-100"
+    >Username<input
+      class="form-control"
+      name="username"
+      maxlength="30"
+      required
+      autocomplete="username"
+  /></label>
+  <label class="form-label w-100"
+    >Password<input
+      class="form-control"
+      type="password"
+      name="password"
+      required
+  /></label>
+  <label class="form-label w-100"
+    >Confirm password<input
+      class="form-control"
+      type="password"
+      name="confirm"
+      minlength="8"
+      required
+  /></label>
+  <button class="btn btn-primary w-100">Create account</button>
+</form>
+{% endblock %}

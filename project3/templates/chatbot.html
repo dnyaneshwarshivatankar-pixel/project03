@@ -1,0 +1,49 @@
+{% extends "index.html" %} {% block body %}
+<div class="panel mx-auto" style="max-width: 640px">
+  <h1 class="h3">Help chatbot</h1>
+  <p>Ask about this app. It does not give medical advice.</p>
+  <div
+    id="log"
+    class="border rounded p-2 mb-2 overflow-auto"
+    style="height: 320px"
+    aria-live="polite"
+  ></div>
+  <div class="mb-2">
+    {% for q in ['What is segmentation?','How do I add a patient?','Where are
+    the charts?'] %}
+    <button
+      class="btn btn-sm btn-outline-secondary mb-1"
+      onclick="ask(this.textContent)"
+    >
+      {{ q }}</button
+    >{% endfor %}
+  </div>
+  <form id="chat" class="input-group">
+    <input
+      id="msg"
+      class="form-control"
+      maxlength="300"
+      aria-label="Message"
+      required
+    /><button class="btn btn-primary">Send</button>
+  </form>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  function add(who, text) {
+    const line = document.createElement('p');
+    line.textContent = who + ': ' + text;
+    log.append(line); log.scrollTop = log.scrollHeight;
+  }
+  async function ask(message) {
+    add('You', message);
+    try {
+      const res = await fetch('/chatbot', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': {{ session.csrf|tojson }}}, body: JSON.stringify({message})});
+      if (!res.ok) throw new Error();
+      add('Assistant', (await res.json()).reply);
+    } catch { add('Assistant', 'Could not get a reply. Reload the page and try again.'); }
+  }
+  const log = document.getElementById('log');
+  document.getElementById('chat').onsubmit = e => { e.preventDefault(); ask(msg.value); msg.value = ''; };
+</script>
+{% endblock %}

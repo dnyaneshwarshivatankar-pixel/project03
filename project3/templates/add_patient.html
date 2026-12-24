@@ -1,0 +1,31 @@
+{% extends "index.html" %} {% block body %}
+<form method="post" class="panel mx-auto" style="max-width: 520px">
+  <h1 class="h3">{{ 'Update patient' if editing else 'Add patient' }}</h1>
+  <input type="hidden" name="csrf" value="{{ session.csrf }}" />
+  {% for key, label, type, max, step in [('name','Name (use made-up
+  names)','text',none,none),('age','Age','number',120,1),('visits','Visits per
+  year','number',365,1),('cost','Consultation cost','number',1000000,'0.01')] %}
+  <label class="form-label w-100"
+    >{{ label }}<input
+      class="form-control"
+      name="{{ key }}"
+      type="{{ type }}"
+      value="{{ p[key] if p else '' }}"
+      required
+      {%
+      if
+      max
+      %}min="0"
+      max="{{ max }}"
+      step="{{ step }}"
+      {%
+      else
+      %}maxlength="80"
+      {%
+      endif
+      %}
+  /></label>
+  {% endfor %}
+  <button class="btn btn-primary">Save patient</button>
+</form>
+{% endblock %}

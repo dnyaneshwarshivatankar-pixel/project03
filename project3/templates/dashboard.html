@@ -1,0 +1,50 @@
+{% extends "index.html" %} {% block body %}
+<h1>Dashboard</h1>
+<div class="row g-3 mb-3 text-center">
+  <div class="col-6">
+    <div class="panel">
+      Total patients
+      <h2>{{ total }}</h2>
+    </div>
+  </div>
+  <div class="col-6">
+    <div class="panel">
+      Total clusters
+      <h2>{{ stats|length }}</h2>
+    </div>
+  </div>
+  {% for s in stats %}
+  <div class="col-4">
+    <div class="panel">
+      Cluster {{ s.cluster }}
+      <h2>{{ s.count }}</h2>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% if stats %}
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="panel">
+      <h2 class="h5">Patients per cluster</h2>
+      <canvas id="bar"></canvas>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="panel">
+      <h2 class="h5">Cluster distribution</h2>
+      <canvas id="pie"></canvas>
+    </div>
+  </div>
+</div>
+{% else %}
+<p>Add at least 3 patients with different values to see clusters.</p>
+{% endif %} {% endblock %} {% block scripts %}{% if stats %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const stats = {{ stats|tojson }};
+  for (const [id, type] of [['bar','bar'], ['pie','doughnut']])
+    new Chart(document.getElementById(id), {type, data: {labels: stats.map(s => 'Cluster ' + s.cluster),
+      datasets: [{label: 'Patients', data: stats.map(s => s.count), backgroundColor: ['#0f6f78','#d18a00','#8a3f7a']}]}});
+</script>
+{% endif %}{% endblock %}
